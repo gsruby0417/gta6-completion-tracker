@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>GTA VI — Completion Tracker</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d30;--panel2:#1b2740;--line:#2b3852;--text:#edf2fa;--muted:#a8b4c8;--gold:#e6b85c;--green:#69c79a;--red:#ef8c83;--blue:#82b7ef;--shadow:0 12px 32px #0005}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at top,#18243b 0,#0b1020 48rem);color:var(--text);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{font:inherit}.wrap{max-width:920px;margin:auto;padding:18px 14px 70px}.hero{padding:22px 18px 18px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(135deg,#202d46,#121a2c 70%);box-shadow:var(--shadow)}
+.eyebrow{color:var(--gold);font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-size:clamp(26px,6vw,38px);line-height:1.05;margin:8px 0}.hero p{color:var(--muted);margin:8px 0 0;max-width:680px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}.stat{background:#0d1526a8;border:1px solid var(--line);border-radius:14px;padding:11px}.stat strong{display:block;font-size:22px}.stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.progress{height:9px;background:#09101e;border-radius:99px;overflow:hidden;margin-top:13px}.progress>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#5aa889,#b5d98b);border-radius:99px;transition:width .2s}
+.now{margin:14px 0 0;padding:14px;border-radius:15px;background:#25314a;border:1px solid #455673}.now b{color:var(--gold);display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:4px}
+.toolbar{position:sticky;top:0;z-index:5;margin:14px -2px 12px;padding:10px 2px;background:#0b1020ed;backdrop-filter:blur(14px)}
+.search{width:100%;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:12px 14px;border-radius:13px;outline:none}.filters{display:flex;gap:7px;overflow-x:auto;padding:9px 0 1px}.filters button,.smallbtn{white-space:nowrap;border:1px solid var(--line);border-radius:99px;padding:7px 12px;background:var(--panel);color:var(--muted);font-size:12px}.filters button.active{background:#33415c;color:#fff;border-color:#657b9e}
+.section{border:1px solid var(--line);background:linear-gradient(180deg,#172238,#121a2a);border-radius:17px;margin:12px 0;overflow:hidden;box-shadow:0 5px 18px #0002}.section summary{list-style:none;cursor:pointer;padding:15px;display:flex;align-items:center;gap:10px}.section summary::-webkit-details-marker{display:none}.section summary:after{content:"＋";margin-left:auto;color:var(--muted);font-size:18px}.section[open] summary:after{content:"−"}.section-title{font-weight:750;font-size:15px}.section-sub{font-size:11px;color:var(--muted);margin-top:2px}.count{margin-left:auto;background:#26344e;color:#dbe6f5;padding:4px 8px;border-radius:99px;font-size:11px}
+.items{padding:0 12px 12px}.task{display:flex;gap:11px;padding:12px 5px;border-top:1px solid #29364c;align-items:flex-start}.task input{appearance:none;flex:0 0 21px;width:21px;height:21px;border:1.5px solid #71819a;border-radius:6px;margin:1px 0 0;background:#10192a;cursor:pointer}.task input:checked{background:var(--green);border-color:var(--green)}.task input:checked:after{content:"✓";display:block;text-align:center;color:#092015;font-weight:900;line-height:19px}
+.taskbody{min-width:0;flex:1}.tasktitle{font-weight:650}.task.done .tasktitle{text-decoration:line-through;color:#9fb0a8}.tasknote{font-size:12px;color:var(--muted);margin-top:3px}.tag{display:inline-block;font-size:10px;font-weight:750;letter-spacing:.04em;text-transform:uppercase;border-radius:5px;padding:2px 6px;margin:0 5px 0 0;background:#26344d;color:#c6d5e9}.tag.done{background:#183b32;color:#8be0b2}.tag.partial{background:#493b1e;color:#f2cf82}.tag.missed{background:#492b30;color:#ffaaa1}.tag.verify{background:#273b52;color:#a8d0ff}
+.tasklinks{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.tasklinks a,.resources a{color:#9ecbff;text-decoration:none;font-size:12px;border-bottom:1px solid #54759a}.tasklinks a:focus,.resources a:focus{outline:2px solid var(--gold)}
+.resources{padding:13px 15px;border:1px solid var(--line);border-radius:16px;background:#111a2b;margin:14px 0}.resources h2{font-size:14px;margin:0 0 9px}.resourcegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.resource{padding:10px;border-radius:11px;background:#1a2740}.resource a{font-size:13px;font-weight:700}.resource p{font-size:11px;color:var(--muted);margin:4px 0 0}
+.footer{color:var(--muted);font-size:11px;text-align:center;padding:22px 8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.smallbtn{cursor:pointer}.smallbtn.danger{color:#ffaaa1;border-color:#70434b}
+.empty{padding:22px;text-align:center;color:var(--muted);display:none}
+@media(min-width:650px){.wrap{padding:28px 22px 70px}.items{padding:0 18px 15px}.section summary{padding:17px 18px}.resourcegrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="eyebrow">Personal save file companion · Chapters 1–5</div>
+ <h1>GTA VI<br>Completion Tracker</h1>
+ <p>A clean, play-as-you-go checklist for story progress, optional content, missables, unique pickups and the road to 100%. Your ticks save automatically on this device/browser.</p>
+ <div class="stats">
+  <div class="stat"><strong id="doneNum">0</strong><span>Completed</span></div>
+  <div class="stat"><strong id="leftNum">0</strong><span>Still open</span></div>
+  <div class="stat"><strong id="percentNum">0%</strong><span>Tracker progress</span></div>
+ </div>
+ <div class="progress"><i id="progressBar"></i></div>
+ <div class="now"><b>Current focus</b><div id="nextText">Before starting the Cartel Heist sequence: confirm Company Property, then clear the available preparation missions and check the missable pickups.</div></div>
+ <div class="actions">
+  <button class="smallbtn" id="exportBtn">Export backup</button>
+  <button class="smallbtn" id="importBtn">Import backup</button>
+  <button class="smallbtn danger" id="resetBtn">Reset ticks</button>
+  <input id="importFile" type="file" accept="application/json" hidden>
+ </div>
+</header>
+
+<div class="toolbar">
+ <input class="search" id="search" type="search" placeholder="Search missions, items, characters…">
+ <div class="filters">
+  <button class="active" data-filter="all">Everything</button>
+  <button data-filter="open">Still open</button>
+  <button data-filter="done">Completed</button>
+  <button data-filter="priority">Missables / priority</button>
+  <button data-filter="partial">In progress</button>
+ </div>
+</div>
+
+<div id="sections">
+<details class="section" open data-section="Current priorities">
+ <summary><div><div class="section-title">01 · Before the Cartel Heist</div><div class="section-sub">Your immediate Chapter 3 checklist</div></div><span class="count"></span></summary>
+ <div class="items">
+  <div class="task" data-id="company" data-status="verify" data-priority="1"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Company Property</div><div class="tasknote"><span class="tag verify">Needs confirmation</span>Not confirmed complete in our tracker. Check your mission list; this is the unlock step associated with The Missing Link.</div><div class="tasklinks"><a href="https://www.gtabase.net/" target="_blank" rel="noopener">GTABase guides</a><a href="https://www.youtube.com/results?search_query=GTA+6+Company+Property+mission+walkthrough" target="_blank" rel="noopener">Video walkthrough search</a></div></div></div>
+  <div class="task" data-id="safeword" data-status="verify" data-priority="1"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Safe Word — practice the safe</div><div class="tasknote"><span class="tag verify">Needs confirmation</span>When offered the practice safe, choose to practice and open it. Guide reports identify Gil’s Kalinga .50 and $1,500 inside; do not skip the optional safe.</div><div class="tasklinks"><a href="https://www.youtube.com/results?search_query=GTA+6+Safe+Word+Gil+Kalinga+50+walkthrough" target="_blank" rel="noopener">Safe Word walkthrough</a><a href="https://gta6briefing.com/guides/gta-6-missables" target="_blank" rel="noopener">Missables guide</a></div></div></div>
+  <div class="task" data-id="missinglink" data-status="open" data-priority="1"><input type="checkbox"><div class="taskbody"><div class="tasktitle">The Missing Link</div><div class="tasknote"><span class="tag partial">Not done</span>Known outstanding. After Company Property, start the Lucia mission at Sloppy Molly’s in Watson Bay. During the warehouse sequence, return to the photo room after the first enemy and look for Monty’s unique pistol before leaving.</div><div class="tasklinks"><a href="https://www.youtube.com/results?search_query=GTA+6+The+Missing+Link+Monty+pistol+walkthrough" target="_blank" rel="noopener">Mission + pistol walkthrough</a><a href="https://www.gtabase.net/" target="_blank" rel="noopener">GTABase mission guides</a></div></div></div>
+  <div class="task" data-id="hiddencharges" data-status="verify" data-priority="1"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Hidden Charges</div><div class="tasknote"><span class="tag verify">Needs confirmation</span>Not confirmed complete. Check the mission board / phone for this preparation job before committing to the heist.</div><div class="tasklinks"><a href="https://www.youtube.com/results?search_query=GTA+6+Hidden+Charges+mission+walkthrough" target="_blank" rel="noopener">Walkthrough search</a></div></div></div>
+  <div class="task" data-id="mallrats" data-status="verify"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Mall Rats</div><div class="tasknote"><span class="tag verify">Needs confirmation</span>Optional Chapter 3 mission; not confirmed complete.</div><div class="tasklinks"><a href="https://www.youtube.com/results?search_query=GTA+6+Mall+Rats+mission+walkthrough" target="_blank" rel="noopener">Walkthrough search</a></div></div></div>
+  <div class="task" data-id="cartel" data-status="open" data-priority="1"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Cartel Heist — start only after your final sweep</div><div class="tasknote">Leave unchecked until you have reviewed all priority items above and any newly available Chapter 3 side content. Make a manual save before committing.</div></div></div>
+ </div>
+</details>
+
+<details class="section" open data-section="Chapter 1">
+ <summary><div><div class="section-title">02 · Chapter 1 — Just Like Paradise</div><div class="section-sub">Leonida Keys · earlier chapter audit</div></div><span class="count"></span></summary>
+ <div class="items">
+  <div class="task" data-id="ch1story" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Complete Chapter 1 story</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="rum" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Shirley’s Rum errand</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="scooter" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Steal the Scooter errand</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="lostdrugs" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Find the Lost Drugs — collect and sell all four packages</div><div class="tasknote"><span class="tag done">Confirmed complete</span>Sold to Donnie for $3,400.</div></div></div>
+  <div class="task" data-id="yacht" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Day Release — yacht valuables / Lucia’s sunglasses</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="swamped" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Swamped</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="rusty" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Rusty Anchor encounter / shirt</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="clockout" data-status="verify" data-priority="1"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Clock Out — Lucia work pickup</div><div class="tasknote"><span class="tag verify">Not individually confirmed</span>Older Chapter 1 checklist item; likely past its opportunity. Leave unchecked unless you know it was completed.</div></div></div>
+  <div class="task" data-id="donnie38" data-status="verify" data-priority="1"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Donnie’s unique H&amp;L .38 revolver</div><div class="tasknote"><span class="tag verify">Not confirmed</span>Check your weapon wheel / inventory. If missed, investigate recovery options before assuming it is permanently gone.</div><div class="tasklinks"><a href="https://gta6briefing.com/guides/gta-6-missables" target="_blank" rel="noopener">Chapter missables reference</a></div></div></div>
+  <div class="task" data-id="ch1books" data-status="verify"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Jason’s five books / magazines sweep</div><div class="tasknote"><span class="tag verify">Needs confirmation</span>Not individually tracked in our chat. Check the house and shed collection entries; some reading items may be obtainable elsewhere.</div><div class="tasklinks"><a href="https://gtadb.net/articles/gta-6-missables-guide-chapter-checklists/" target="_blank" rel="noopener">Chapter 1 missables checklist</a></div></div></div>
+ </div>
+</details>
+
+<details class="section" data-section="Chapter 2">
+ <summary><div><div class="section-title">03 · Chapter 2 — Paradise Lost</div><div class="section-sub">Port Gellhorn · confirmed progress and remaining checks</div></div><span class="count"></span></summary>
+ <div class="items">
+  <div class="task" data-id="ch2story" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Complete Chapter 2 story</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="motel" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Motel room / nearby reading items and cards sweep</div><div class="tasknote"><span class="tag done">Confirmed complete</span>Help Me Help You Help Me magazine, Wizard Wang book, and Vicki/Victor Maravilla/Bryson Powers cards marked collected in the prior tracker.</div></div></div>
+  <div class="task" data-id="bowlinggun" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Kingpin Bowling — Gutterball Moreland 850 shotgun</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="bowlingsafe" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Kingpin Bowling — office safe</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="bowlingwatch" data-status="missed" data-priority="1"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Kingpin Bowling — luxury watch</div><div class="tasknote"><span class="tag missed">Missed earlier</span>You previously escaped without this watch. Check current collection status / recovery possibilities; do not assume it can be replayed.</div></div></div>
+  <div class="task" data-id="clunker" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Brooks Boat Works — Clunker 556 pickup</div><div class="tasknote"><span class="tag done">Confirmed collected</span>Orange truck also collected.</div></div></div>
+  <div class="task" data-id="brooks" data-status="partial"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Brooks Boat Works — full activity / remaining loot sweep</div><div class="tasknote"><span class="tag partial">Partially completed</span>You reported being halfway through. Confirm whether you finished the whole activity and collected everything.</div></div></div>
+  <div class="task" data-id="cabaret" data-status="verify"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Delights Cabaret — pool game / optional activity</div><div class="tasknote"><span class="tag verify">Needs confirmation</span>Not confirmed complete.</div></div></div>
+  <div class="task" data-id="missingtourists" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Missing Tourists — all three photos and warehouse conclusion</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="kyle" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Kyle’s chemicals mission</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="veteran" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Veteran / Hunted mission</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="lacascara" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">La Cascara</div><div class="tasknote"><span class="tag done">Mission confirmed complete</span>Any optional unique pickup from the mission still needs a separate inventory check.</div></div></div>
+ </div>
+</details>
+
+<details class="section" open data-section="Chapter 3">
+ <summary><div><div class="section-title">04 · Chapter 3 — Tits Ass Drug Money</div><div class="section-sub">Vice City · story and optional missions</div></div><span class="count"></span></summary>
+ <div class="items">
+  <div class="task" data-id="dealerschoice" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Dealer’s Choice — chose Pure product / completed handoff</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="hedders" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Meet the Heders — dock containers</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="andy1" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Andy — first mission</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="andy2" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Climbing the Cellerichain / Andy Part 2</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="peach" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Peach! / Read the Label / Puff Puff Pass</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="dodos" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Dodos Rising — Bring Out the Chimp and Sisters of the Sea</div><div class="tasknote"><span class="tag done">Confirmed complete</span>Rosebud healing crystal pickup is not confirmed; check separately below.</div></div></div>
+  <div class="task" data-id="twinflames" data-status="verify"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Twin Flames</div><div class="tasknote"><span class="tag verify">Needs confirmation</span>Not confirmed complete.</div></div></div>
+  <div class="task" data-id="kenton" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Kenton — Maritime Disputes</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="crosstown" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Crosstown Traffic</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="creditcheck" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Credit Check — three Fleeca banks</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="rideordie" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Ride or Die</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="sound4sound" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Sound4Sound Studio robbery — all valuables</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="effigies" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Tree Effigies / Kirk search mission</div><div class="tasknote"><span class="tag done">Confirmed complete</span>Check whether Kirk’s final encounter / reward has appeared.</div></div></div>
+  <div class="task" data-id="mami" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Mami Knows Best</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="yago" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Race Against Yago</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="brother" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Brother to Brother</div><div class="tasknote"><span class="tag done">Confirmed complete</span></div></div></div>
+  <div class="task" data-id="dubious" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Dubious Provenance — all stages / Halifax watch / Hustler</div><div class="tasknote"><span class="tag done">Confirmed complete</span>You confirmed the statue, Halifax’s watch, follow-up stages and Vapid ’32 Hustler.</div></div></div>
+  <div class="task" data-id="boobie" data-status="verify"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Boobie / Dre’Quan remaining missions</div><div class="tasknote"><span class="tag verify">Needs confirmation</span>Cooties, Bricked Up and any remaining branch missions have not all been confirmed. For Bricked Up, check the red bag pickup during the mission; guide reports say it affects payout / bonus.</div><div class="tasklinks"><a href="https://gta6briefing.com/guides/gta-6-missables" target="_blank" rel="noopener">Chapter 3 missables</a><a href="https://www.youtube.com/results?search_query=GTA+6+Bricked+Up+red+bag+walkthrough" target="_blank" rel="noopener">Bricked Up walkthrough</a></div></div></div>
+  <div class="task" data-id="rosebud" data-status="verify"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Sisters of the Sea — Rosebud healing crystal</div><div class="tasknote"><span class="tag verify">Not confirmed</span>Check inventory / mission area notes; do not mark collected until verified.</div></div></div>
+  <div class="task" data-id="kirkfinal" data-status="verify"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Kirk / Mr. Mangrove final encounter and reward</div><div class="tasknote"><span class="tag verify">Needs confirmation</span>Tree Effigies is complete; final follow-up encounter not confirmed.</div></div></div>
+  <div class="task" data-id="cooties" data-status="verify"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Cooties</div><div class="tasknote"><span class="tag verify">Needs confirmation</span>Not confirmed complete.</div><div class="tasklinks"><a href="https://www.youtube.com/results?search_query=GTA+6+Cooties+mission+walkthrough" target="_blank" rel="noopener">Walkthrough search</a></div></div></div>
+ </div>
+</details>
+
+<details class="section" data-section="Chapter 3 side activities">
+ <summary><div><div class="section-title">05 · Chapter 3 — Side activities & requests</div><div class="section-sub">Track progress without losing your place</div></div><span class="count"></span></summary>
+ <div class="items">
+  <div class="task" data-id="bret" data-status="partial"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Bret Vogel hunts — complete the full hunt series</div><div class="tasknote"><span class="tag partial">In progress</span>You reported approximately 6 hunts completed. Keep going; mark complete only when the activity confirms its final stage.</div><div class="tasklinks"><a href="https://www.youtube.com/results?search_query=GTA+6+Bret+Vogel+all+hunting+missions" target="_blank" rel="noopener">Hunting guide search</a></div></div></div>
+  <div class="task" data-id="wylan" data-status="partial"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Wylan vehicle requests</div><div class="tasknote"><span class="tag partial">In progress</span>Two requested vehicles found so far. Confirm remaining requests / final reward.</div><div class="tasklinks"><a href="https://www.youtube.com/results?search_query=GTA+6+Wyman+vehicle+requests+locations" target="_blank" rel="noopener">Vehicle request guide search</a></div></div></div>
+  <div class="task" data-id="randy" data-status="partial"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Randy’s Wish List — complete all vehicle deliveries</div><div class="tasknote"><span class="tag partial">In progress</span>First three requests completed; Coquette D10 found and delivered. Check phone/messages for any remaining request.</div><div class="tasklinks"><a href="https://www.pcgamer.com/games/grand-theft-auto/gta-6-guide/" target="_blank" rel="noopener">PC Gamer GTA 6 guide hub</a><a href="https://www.youtube.com/results?search_query=GTA+6+Randy+wish+list+all+car+locations" target="_blank" rel="noopener">All Randy car locations</a></div></div></div>
+  <div class="task" data-id="tyrone" data-status="partial"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Tyrone — destroy all Kitty Litter labs</div><div class="tasknote"><span class="tag partial">In progress</span>Three labs destroyed so far. Confirm total count in-game before marking complete.</div><div class="tasklinks"><a href="https://www.youtube.com/results?search_query=GTA+6+Tyrone+Kitty+Litter+labs+locations" target="_blank" rel="noopener">Lab locations walkthrough search</a></div></div></div>
+ </div>
+</details>
+
+<details class="section" data-section="Unique pickups">
+ <summary><div><div class="section-title">06 · Unique weapons, valuables & special pickups</div><div class="section-sub">Inventory audit · only tick when verified</div></div><span class="count"></span></summary>
+ <div class="items">
+  <div class="task" data-id="shotgun" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Gutterball Moreland 850 — unique shotgun</div><div class="tasknote"><span class="tag done">Confirmed collected</span></div></div></div>
+  <div class="task" data-id="clunkerweapon" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Clunker 556</div><div class="tasknote"><span class="tag done">Confirmed collected</span></div></div></div>
+  <div class="task" data-id="montypistol" data-status="open" data-priority="1"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Monty’s unique pistol — name varies by guide (1922 / 1992)</div><div class="tasknote"><span class="tag partial">Outstanding</span>Pick it up in The Missing Link. During the warehouse shootout, after the first enemy, turn back into the photo room and search carefully.</div><div class="tasklinks"><a href="https://www.youtube.com/results?search_query=GTA+6+Monty+1922+pistol+The+Missing+Link" target="_blank" rel="noopener">Exact pickup video search</a><a href="https://gta6briefing.com/guides/gta-6-missables" target="_blank" rel="noopener">Missables guide</a></div></div></div>
+  <div class="task" data-id="kalinga" data-status="open" data-priority="1"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Gil’s Kalinga .50 — Safe Word practice safe</div><div class="tasknote"><span class="tag partial">Outstanding</span>Open the practice safe instead of skipping the practice option; also check for the $1,500.</div></div></div>
+  <div class="task" data-id="hl38" data-status="verify"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Donnie’s H&amp;L .38 revolver</div><div class="tasknote"><span class="tag verify">Not confirmed</span>Check weapon inventory; recovery status needs verification.</div></div></div>
+  <div class="task" data-id="la_cascara_pickup" data-status="verify"><input type="checkbox"><div class="taskbody"><div class="tasktitle">La Cascara — optional unique pickup audit</div><div class="tasknote"><span class="tag verify">Needs confirmation</span>Mission is complete, but no specific unique pickup was confirmed in our conversation.</div></div></div>
+  <div class="task" data-id="magazines" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Passion B.C. magazine</div><div class="tasknote"><span class="tag done">Confirmed collected</span></div></div></div>
+  <div class="task" data-id="pricks" data-status="done"><input type="checkbox" checked><div class="taskbody"><div class="tasktitle">Two Pricks in the Bush magazine</div><div class="tasknote"><span class="tag done">Confirmed collected</span></div></div></div>
+ </div>
+</details>
+
+<details class="section" data-section="100 percent">
+ <summary><div><div class="section-title">07 · Full-game 100% & completionist audit</div><div class="section-sub">Long-term checklist · not all requirements are verified yet</div></div><span class="count"></span></summary>
+ <div class="items">
+  <div class="task" data-id="mainstory" data-status="open"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Complete all main story missions</div><div class="tasknote">Chapters 1 and 2 complete; currently in Chapter 3.</div></div></div>
+  <div class="task" data-id="sidequests" data-status="open"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Complete all required Strangers & Freaks / side missions</div><div class="tasknote">Use the mission hub and in-game completion stats to distinguish required content from optional extras.</div><div class="tasklinks"><a href="https://gta6atlas.app/missions" target="_blank" rel="noopener">GTA6 Atlas mission index</a><a href="https://gtadb.net/articles/gta-6-walkthrough-complete-guide/" target="_blank" rel="noopener">GTADB walkthrough & side content</a></div></div></div>
+  <div class="task" data-id="collectibles" data-status="open"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Collectible sets — cards, magazines, hidden objects and map pickups</div><div class="tasknote">Track each collection by its own in-game counter. Don't treat every map pin as a unique collectible.</div><div class="tasklinks"><a href="https://gtadb.net/articles/gta-6-walkthrough-complete-guide/" target="_blank" rel="noopener">Collectibles guide index</a></div></div></div>
+  <div class="task" data-id="activities" data-status="open"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Activities, races, sports, challenges and hobbies</div><div class="tasknote">Use the in-game stats / completion tracker to confirm exact required counts as you unlock them.</div></div></div>
+  <div class="task" data-id="robberies" data-status="open"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Robberies, gang operations, safes and valuables</div><div class="tasknote">Record each location, valuables collected and any unique reward separately.</div><div class="tasklinks"><a href="https://gtadb.net/articles/gta-6-walkthrough-complete-guide/" target="_blank" rel="noopener">Robbery and safe guide index</a></div></div></div>
+  <div class="task" data-id="vehicles" data-status="open"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Unique / standout vehicles and garage collection</div><div class="tasknote">Keep special mission rewards distinct from ordinary vehicle collection. Confirm storage / ownership in-game.</div><div class="tasklinks"><a href="https://www.pcgamer.com/games/grand-theft-auto/gta-6-guide/" target="_blank" rel="noopener">Vehicle guide hub</a></div></div></div>
+  <div class="task" data-id="achievements" data-status="open"><input type="checkbox"><div class="taskbody"><div class="tasktitle">Trophies / achievements</div><div class="tasknote">Separate the platform trophy list from the in-game 100% completion percentage.</div></div></div>
+ </div>
+</details>
+</div>
+
+<div class="resources">
+ <h2>Guide shelf · useful references</h2>
+ <div class="resourcegrid">
+  <div class="resource"><a href="https://www.pcgamer.com/games/grand-theft-auto/gta-6-guide/" target="_blank" rel="noopener">PC Gamer — GTA 6 guide hub ↗</a><p>Broad tips, vehicles, weapons, missions and reference guides.</p></div>
+  <div class="resource"><a href="https://gta6briefing.com/guides/gta-6-missables" target="_blank" rel="noopener">GTA6 Briefing — missables by chapter ↗</a><p>Chapter cutoffs, unique pickups and guide disagreements.</p></div>
+  <div class="resource"><a href="https://gta6atlas.app/missions" target="_blank" rel="noopener">GTA6 Atlas — mission index ↗</a><p>Find story missions by chapter and look up walkthroughs.</p></div>
+  <div class="resource"><a href="https://gtadb.net/articles/gta-6-walkthrough-complete-guide/" target="_blank" rel="noopener">GTADB — walkthrough & collectibles ↗</a><p>Side missions, robberies, collectibles, safes and locations.</p></div>
+  <div class="resource"><a href="https://www.gamesradar.com/games/grand-theft-auto/gta-guides-walkthroughs/" target="_blank" rel="noopener">GamesRadar — walkthrough hub ↗</a><p>Mechanics, map locations, missions, weapons and vehicles.</p></div>
+  <div class="resource"><a href="https://www.youtube.com/results?search_query=GTA+6+Chapter+3+100%25+guide+missables" target="_blank" rel="noopener">YouTube — Chapter 3 100% guide search ↗</a><p>Video walkthroughs for hard-to-find mission items.</p></div>
+ </div>
+</div>
+<div class="empty" id="empty">No matching checklist items. Try a different search or filter.</div>
+<div class="footer">Personal tracker · Progress is stored locally in this browser on this device. Export a backup before clearing browser data or switching devices. Guide links are third-party references and may change.</div>
+</div>
+<script>
+(function(){
+const KEY='gta6_completion_tracker_v1';
+const tasks=[...document.querySelectorAll('.task')];
+const search=document.getElementById('search');
+let filter='all';
+function read(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}}
+let saved=read();
+tasks.forEach(t=>{const box=t.querySelector('input');if(Object.prototype.hasOwnProperty.call(saved,t.dataset.id))box.checked=!!saved[t.dataset.id];});
+function persist(){saved={};tasks.forEach(t=>saved[t.dataset.id]=t.querySelector('input').checked);localStorage.setItem(KEY,JSON.stringify(saved));}
+function update(){
+ let done=0,visible=0,open=0;
+ tasks.forEach(t=>{
+  const box=t.querySelector('input'),isDone=box.checked;
+  t.classList.toggle('done',isDone);
+  if(isDone)done++;else open++;
+  const q=(t.innerText||'').toLowerCase(),matchText=q.includes(search.value.toLowerCase());
+  const status=t.dataset.status||'open';
+  const matchFilter=filter==='all'||(filter==='done'&&isDone)||(filter==='open'&&!isDone)||(filter==='priority'&&t.dataset.priority==='1'&&!isDone)||(filter==='partial'&&status==='partial');
+  const show=matchText&&matchFilter;t.style.display=show?'flex':'none';if(show)visible++;
+ });
+ document.getElementById('doneNum').textContent=done;
+ document.getElementById('leftNum').textContent=open;
+ const pct=tasks.length?Math.round(done/tasks.length*100):0;
+ document.getElementById('percentNum').textContent=pct+'%';
+ document.getElementById('progressBar').style.width=pct+'%';
+ document.getElementById('empty').style.display=visible?'none':'block';
+ document.querySelectorAll('.section').forEach(s=>{
+  const its=[...s.querySelectorAll('.task')],d=its.filter(t=>t.querySelector('input').checked).length;
+  const c=s.querySelector('.count');c.textContent=d+'/'+its.length;
+  s.style.display=its.some(t=>t.style.display!=='none')?'block':'none';
+ });
+ const next=tasks.find(t=>!t.querySelector('input').checked&&t.dataset.priority==='1');
+ document.getElementById('nextText').textContent=next?next.querySelector('.tasktitle').innerText+' — '+(next.querySelector('.tasknote')?.innerText||'Open this item in the checklist.').replace(/Needs confirmation|Outstanding|Not done/g,'').trim():'No unchecked priority item remains. Review the open sections for your next activity.';
+}
+tasks.forEach(t=>t.querySelector('input').addEventListener('change',()=>{persist();update()}));
+search.addEventListener('input',update);
+document.querySelectorAll('.filters button').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.filters button').forEach(x=>x.classList.toggle('active',x===b));update()}));
+document.getElementById('resetBtn').addEventListener('click',()=>{if(confirm('Reset every checkbox in this tracker? This cannot be undone unless you exported a backup.')){tasks.forEach(t=>t.querySelector('input').checked=false);persist();update()}});
+document.getElementById('exportBtn').addEventListener('click',()=>{persist();const blob=new Blob([JSON.stringify(saved,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='gta6-tracker-backup.json';a.click();URL.revokeObjectURL(a.href)});
+document.getElementById('importBtn').addEventListener('click',()=>document.getElementById('importFile').click());
+document.getElementById('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());tasks.forEach(t=>{if(Object.prototype.hasOwnProperty.call(data,t.dataset.id))t.querySelector('input').checked=!!data[t.dataset.id]});persist();update();alert('Backup imported.')}catch(err){alert('That backup file could not be read.')}e.target.value=''});
+update();
+})();
+</script>
+</body>
+</html>
